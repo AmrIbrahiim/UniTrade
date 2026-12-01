@@ -12,13 +12,6 @@
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/>
   <img src="https://img.shields.io/github/contributors/AmrIbrahiim/UniTrade?color=orange" alt="Contributors"/>
   <img src="https://img.shields.io/github/last-commit/AmrIbrahiim/UniTrade?color=brightgreen" alt="Last Commit"/>
-  <img src="https://img.shields.io/badge/Live_Demo-Visit_Site-6366f1?style=for-the-badge&logo=github-pages&logoColor=white" alt="Live Demo"/>
-</p>
-
-<p align="center">
-  <a href="https://amribrahiim.github.io/UniTrade/" target="_blank">
-    <img src="https://img.shields.io/badge/🌐_Live_Demo-https%3A%2F%2Famribrahiim.github.io%2FUniTrade%2F-black?style=for-the-badge" alt="Live Demo Link"/>
-  </a>
 </p>
 
 ---
