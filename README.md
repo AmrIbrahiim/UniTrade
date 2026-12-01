@@ -12,7 +12,6 @@
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/>
   <img src="https://img.shields.io/github/contributors/AmrIbrahiim/UniTrade?color=orange" alt="Contributors"/>
   <img src="https://img.shields.io/github/last-commit/AmrIbrahiim/UniTrade?color=brightgreen" alt="Last Commit"/>
-  <img src="https://img.shields.io/badge/Live_Demo-Visit_Site-6366f1?style=for-the-badge&logo=github-pages&logoColor=white" alt="Live Demo"/>
 </p>
 
 <p align="center">
