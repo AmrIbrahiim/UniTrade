@@ -1,0 +1,176 @@
+<h1 align="center">🎓 UniTrade — Campus Marketplace</h1>
+
+<p align="center">
+  Buy, sell, and trade your stuff with fellow students — all in one place.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-blue?logo=react&logoColor=61DAFB" alt="React 19"/>
+  <img src="https://img.shields.io/badge/Express-5-lightgrey?logo=express&logoColor=000000" alt="Express 5"/>
+  <img src="https://img.shields.io/badge/MongoDB-Mongoose-green?logo=mongodb&logoColor=white" alt="MongoDB Mongoose"/>
+  <img src="https://img.shields.io/badge/Node.js-18+-critical?logo=node.js&logoColor=white" alt="Node.js"/>
+  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/>
+  <img src="https://img.shields.io/github/contributors/AmrIbrahiim/UniTrade?color=orange" alt="Contributors"/>
+  <img src="https://img.shields.io/github/last-commit/AmrIbrahiim/UniTrade?color=brightgreen" alt="Last Commit"/>
+</p>
+
+---
+
+## 📖 What is UniTrade?
+
+**UniTrade** is a full-stack, student-focused marketplace where university students can list items for sale, browse listings, purchase items, and manage their own profiles — complete with secure authentication.
+
+Whether you're offloading last semester's textbooks, selling a mini-fridge, or hunting for a cheap laptop, UniTrade connects buyers and sellers right on campus.
+
+## ✨ Features
+
+| Area | Feature |
+|------|---------|
+| 🔐 **Auth** | Register, Login, Logout, Profile management (JWT + bcrypt) |
+| 🛒 **Marketplace** | Create, view, update, and delete listings |
+| 🖼️ **Media** | Image upload support for listings |
+| 👤 **Profile** | Personal profile page with user details |
+| 🔒 **Security** | Protected routes, password hashing, CORS enabled |
+| 📱 **Responsive** | Mobile-friendly React frontend |
+
+## 🛠️ Tech Stack
+
+**Frontend** (`my-app/`)
+- React 19
+- React Router / React Scripts (CRA)
+- JavaScript (JSX)
+- CSS
+
+**Backend** (`backend/`)
+- Node.js + Express 5
+- MongoDB + Mongoose (ODM)
+- bcryptjs (password hashing)
+- dotenv (environment config)
+- CORS
+- nodemon (dev)
+
+## 📁 Project Structure
+
+```
+UniTrade/
+├── backend/                 # Express + MongoDB API
+│   ├── controllers/         # Route controllers
+│   ├── models/              # Mongoose models (User, Listing, Review)
+│   ├── routes/              # API route definitions
+│   ├── middleware/          # Auth & error middleware
+│   ├── server.js            # Entry point
+│   ├── .env.example         # Environment variables template
+│   └── package.json
+├── my-app/                  # React frontend
+│   ├── public/
+│   ├── src/
+│   │   ├── components/      # Reusable UI components
+│   │   ├── features/        # Feature-based pages (cart, listings, profile, auth)
+│   │   ├── context/         # React context (UserContext)
+│   │   └── App.js
+│   └── package.json
+├── .gitignore
+└── README.md
+```
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (v18+)
+- MongoDB (local or Atlas)
+- npm or yarn
+
+### 1️⃣ Clone the repo
+
+```bash
+git clone https://github.com/AmrIbrahiim/UniTrade.git
+cd UniTrade
+```
+
+### 2️⃣ Backend setup
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file (copy from `.env.example`):
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_super_secret_key
+```
+
+Start the dev server:
+
+```bash
+npm run dev      # nodemon
+# or
+node server.js   # plain node
+```
+
+Backend runs on: `http://localhost:5000`
+
+### 3️⃣ Frontend setup
+
+```bash
+cd ../my-app
+npm install
+npm start        # React dev server
+```
+
+Frontend runs on: `http://localhost:3000`
+
+### 4️⃣ Seed demo users (optional)
+
+```bash
+cd backend
+node data/demoUsers.js   # if you want sample accounts
+```
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/users/register` | Register a new user | No |
+| POST | `/api/users/login` | Login & get token | No |
+| GET | `/api/users/profile` | Get user profile | Yes |
+| GET | `/api/listings` | List all items | No |
+| POST | `/api/listings` | Create a listing | Yes |
+| PUT | `/api/listings/:id` | Update a listing | Yes |
+| DELETE | `/api/listings/:id` | Delete a listing | Yes |
+
+*(Routes may vary slightly — check `backend/routes/` for exact paths.)*
+
+## 🧪 Testing
+
+```bash
+# Backend (if tests added)
+cd backend && npm test
+
+# Frontend
+cd my-app && npm test
+```
+
+## 🤝 Contributing
+
+Contributions are welcome!  
+1. Fork the repo
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+<p align="center">
+  Built with ❤️ by <a href="https://github.com/AmrIbrahiim">AmrIbrahiim</a> for CS309 Project.
+  <br>
+  🎓 UniTrade — Trade smart. Trade local. Trade campus.
+</p>
