@@ -175,14 +175,10 @@ Contributions are welcome!
   </tr>
 </table>
 
-## 📄 License
 
-This project is licensed under the **MIT License**.
 
 ---
 
 <p align="center">
-  Built with ❤️ by <a href="https://github.com/AmrIbrahiim">AmrIbrahiim</a> for CS309 Project.
-  <br>
   🎓 UniTrade — Trade smart. Trade local. Trade campus.
 </p>
