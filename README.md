@@ -231,19 +231,7 @@ Contributions are welcome!
   </tr>
 </table>
 
-## 🌐 Live Demo (GitHub Pages)
 
-The landing page is hosted with GitHub Pages at:
-
-🔗 **https://amribrahiim.github.io/UniTrade/**
-
-### How to enable GitHub Pages
-
-1. Go to your repo → **Settings** → **Pages**
-2. Under **Build and deployment** → **Source**, select **Deploy from a branch**
-3. Choose branch: `main`, folder: `/ (root)`
-4. Click **Save**
-5. Your site will be live at `https://amribrahiim.github.io/UniTrade/` within a minute
 
 ---
 
