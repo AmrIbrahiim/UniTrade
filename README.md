@@ -33,6 +33,55 @@ Whether you're offloading last semester's textbooks, selling a mini-fridge, or h
 | 🔒 **Security** | Protected routes, password hashing, CORS enabled |
 | 📱 **Responsive** | Mobile-friendly React frontend |
 
+## 🚀 Run This
+
+<p align="center">
+  <a href="https://github.com/AmrIbrahiim/UniTrade/archive/refs/heads/main.zip">
+    <img src="https://img.shields.io/badge/⬇️_Download_ZIP-black?style=for-the-badge&logo=github" alt="Download ZIP"/>
+  </a>
+  <a href="https://github.com/AmrIbrahiim/UniTrade/fork">
+    <img src="https://img.shields.io/badge/🍴_Fork-black?style=for-the-badge&logo=github" alt="Fork Repo"/>
+  </a>
+  <a href="https://github.com/AmrIbrahiim/UniTrade">
+    <img src="https://img.shields.io/badge/⭐_Star-black?style=for-the-badge&logo=github" alt="Star Repo"/>
+  </a>
+</p>
+
+<details open>
+<summary><b>💻 One command to get it running</b></summary>
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/AmrIbrahiim/UniTrade.git
+cd UniTrade
+
+# 2. Backend
+cd backend
+npm install
+cp .env.example .env   # then edit .env with your MONGO_URI & JWT_SECRET
+npm run dev            # backend on http://localhost:5000
+
+# 3. Frontend (new terminal)
+cd ../my-app
+npm install
+npm start              # frontend on http://localhost:3000
+```
+</details>
+
+<details>
+<summary><b>🔐 Need a .env?</b></summary>
+
+Create `backend/.env` with:
+
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/unitrades?retryWrites=true&w=majority
+JWT_SECRET=any_random_secret_here
+```
+</details>
+
+---
+
 ## 🛠️ Tech Stack
 
 **Frontend** (`my-app/`)
