@@ -24,15 +24,15 @@ export default function Login({ onNavigate }) {
       if (data.success) {
         localStorage.setItem('user', JSON.stringify(data.user));
         setIsError(false);
-        setMessage('تم تسجيل الدخول بنجاح!');
+        setMessage('Signed in successfully!');
         if (onNavigate) onNavigate('marketplace');
       } else {
         setIsError(true);
-        setMessage(data.message || 'بيانات الدخول غير صحيحة');
+        setMessage(data.message || 'Email or password is incorrect.');
       }
     } catch (err) {
       setIsError(true);
-      setMessage('تأكد إن سيرفر الباك إند شغال على بورت 5000');
+      setMessage('Unable to reach the server. Check that the backend is running on port 5000.');
     }
   };
 
@@ -61,15 +61,25 @@ export default function Login({ onNavigate }) {
       }
     } catch (err) {
       setIsError(true);
-      setMessage('تأكد إن سيرفر الباك إند شغال على بورت 5000');
+      setMessage('Unable to reach the server. Check that the backend is running on port 5000.');
     }
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
+    <div style={styles.container} className="auth-layout">
+      <aside className="auth-story">
+        <div className="auth-story-top">
+          <span className="auth-story-kicker">A CAMPUS, SHARED</span>
+          <h1>Good things<br />come around.</h1>
+          <p>Pass on what you no longer need. Find something useful for the semester ahead.</p>
+        </div>
+        <div className="auth-story-bottom">
+          <span className="auth-route-label"><span /> Library · Main Quad · Student Hub</span>
+        </div>
+      </aside>
+      <div style={styles.card} className="auth-card">
         <h2 style={styles.title}>
-          {isResetMode ? 'UniTrade - Reset Password' : 'UniTrade - Student Login'}
+          {isResetMode ? 'Recover your account' : 'Welcome back'}
         </h2>
         <p style={styles.subtitle}>
           {isResetMode
@@ -193,18 +203,18 @@ export default function Login({ onNavigate }) {
 }
 
 const styles = {
-  container: { maxWidth: '420px', margin: '40px auto', padding: '0 16px', fontFamily: 'system-ui, -apple-system, sans-serif' },
-  card: { padding: '28px', backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 4px 12px rgba(15, 23, 42, 0.06)' },
-  title: { margin: '0 0 6px', fontSize: '22px', color: '#0f172a', fontWeight: '800' },
-  subtitle: { margin: '0 0 20px', fontSize: '13px', color: '#64748b' },
+  container: { maxWidth: '940px', margin: '48px auto', padding: '0 20px', fontFamily: 'system-ui, -apple-system, sans-serif' },
+  card: { padding: '28px', backgroundColor: 'var(--surface)', borderRadius: '0 18px 18px 0', border: '1px solid var(--border)', boxShadow: 'var(--shadow)' },
+  title: { margin: '0 0 6px', fontSize: '22px', color: 'var(--text-primary)', fontWeight: '800' },
+  subtitle: { margin: '0 0 20px', fontSize: '13px', color: 'var(--text-secondary)' },
   form: { display: 'flex', flexDirection: 'column', gap: '14px' },
   field: { display: 'flex', flexDirection: 'column', gap: '6px' },
-  label: { fontSize: '13px', fontWeight: '700', color: '#334155' },
-  input: { padding: '11px 13px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', backgroundColor: '#f8fafc', outline: 'none' },
-  forgotLink: { fontSize: '12px', color: '#2563eb', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' },
+  label: { fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' },
+  input: { padding: '11px 13px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '14px', color: 'var(--text-primary)', backgroundColor: 'var(--surface-soft)', outline: 'none' },
+  forgotLink: { fontSize: '12px', color: 'var(--brand)', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' },
   primaryBtn: { marginTop: '4px', padding: '12px', backgroundColor: '#1d4ed8', color: '#ffffff', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: '700', cursor: 'pointer' },
-  footerText: { textAlign: 'center', fontSize: '13px', color: '#475569', marginTop: '8px' },
-  link: { color: '#2563eb', fontWeight: '700', cursor: 'pointer', textDecoration: 'underline' },
-  errorAlert: { padding: '10px 12px', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '8px', fontSize: '13px', marginBottom: '14px', fontWeight: '600' },
-  successAlert: { padding: '10px 12px', backgroundColor: '#dcfce7', color: '#15803d', borderRadius: '8px', fontSize: '13px', marginBottom: '14px', fontWeight: '600' }
+  footerText: { textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)', marginTop: '8px' },
+  link: { color: 'var(--brand)', fontWeight: '700', cursor: 'pointer', textDecoration: 'underline' },
+  errorAlert: { padding: '10px 12px', backgroundColor: 'var(--red-soft)', color: 'var(--red-text)', borderRadius: '8px', fontSize: '13px', marginBottom: '14px', fontWeight: '600' },
+  successAlert: { padding: '10px 12px', backgroundColor: 'var(--green-soft)', color: 'var(--green-text)', borderRadius: '8px', fontSize: '13px', marginBottom: '14px', fontWeight: '600' }
 };

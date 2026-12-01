@@ -1,11 +1,45 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
   const [errors, setErrors] = useState({});
+  const [items, setItems] = useState([]);
+  const [statsError, setStatsError] = useState('');
 
   const savedUser = JSON.parse(localStorage.getItem('user')) || {};
+  const userEmail = savedUser.email;
+
+  useEffect(() => {
+    const fetchItems = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/items');
+        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+        const data = await response.json();
+        if (!data.success) throw new Error(data.message || 'Unable to load marketplace statistics');
+        setItems(data.items);
+        setStatsError('');
+      } catch (error) {
+        console.error('Unable to load profile statistics:', error);
+        setStatsError('Marketplace statistics are unavailable right now.');
+      }
+    };
+
+    fetchItems();
+  }, []);
+
+  const myListings = items.filter((item) => item.sellerEmail === userEmail);
+  const activeListings = myListings.filter((item) => Number(item.quantity ?? 1) > 0).length;
+  const completedExchanges = items.reduce((total, item) => {
+    const completedRequests = (item.requests || []).filter((request) =>
+      request.status === 'completed' && (item.sellerEmail === userEmail || request.buyerEmail === userEmail)
+    );
+    return total + completedRequests.length;
+  }, 0);
+  const sellerReviews = myListings.flatMap((item) => item.reviews || []);
+  const sellerRating = sellerReviews.length
+    ? (sellerReviews.reduce((total, review) => total + Number(review.rating || 0), 0) / sellerReviews.length).toFixed(1)
+    : '—';
 
   const [profile, setProfile] = useState({
     fullName: savedUser.fullName || '',
@@ -60,11 +94,11 @@ export default function Profile() {
   };
 
   return (
-    <div style={styles.container}>
+    <div style={styles.container} className="profile-container">
       <div style={styles.header}>
         <div>
-          <h2 style={styles.title}>Student Profile</h2>
-          <p style={styles.subtitle}>Manage your UniTrade campus identity</p>
+          <h2 style={styles.title}>Your exchange ledger</h2>
+          <p style={styles.subtitle}>A record of what you list, pass on, and review around campus.</p>
         </div>
         {!isEditing && (
           <button type="button" onClick={() => setIsEditing(true)} style={styles.editBtn}>
@@ -74,19 +108,21 @@ export default function Profile() {
       </div>
 
       {savedMessage && <div style={styles.successBox}>{savedMessage}</div>}
+      {statsError && <div role="alert" style={styles.errorBox}>{statsError}</div>}
 
       <div style={styles.statsRow}>
         <div style={styles.statCard}>
-          <strong>4</strong>
+          <strong>{activeListings}</strong>
           <span>Active Listings</span>
         </div>
         <div style={styles.statCard}>
-          <strong>9</strong>
+          <strong>{completedExchanges}</strong>
           <span>Completed Exchanges</span>
         </div>
         <div style={styles.statCard}>
-          <strong>4.9 / 5</strong>
+          <strong>{sellerRating === '—' ? '— / 5' : `${sellerRating} / 5`}</strong>
           <span>Seller Rating</span>
+          <small>{sellerReviews.length} {sellerReviews.length === 1 ? 'review' : 'reviews'}</small>
         </div>
       </div>
 
@@ -99,7 +135,7 @@ export default function Profile() {
             value={isEditing ? draft.fullName : profile.fullName}
             onChange={handleChange}
             disabled={!isEditing}
-            style={{ ...styles.input, backgroundColor: isEditing ? '#fff' : '#f8fafc' }}
+            style={{ ...styles.input, backgroundColor: isEditing ? 'var(--surface)' : 'var(--surface-soft)' }}
           />
           {errors.fullName && <span style={styles.error}>{errors.fullName}</span>}
         </div>
@@ -110,7 +146,7 @@ export default function Profile() {
             type="email"
             value={profile.universityEmail}
             disabled
-            style={{ ...styles.input, backgroundColor: '#f1f5f9', color: '#64748b' }}
+            style={{ ...styles.input, backgroundColor: 'var(--surface-soft)', color: 'var(--text-secondary)' }}
           />
         </div>
 
@@ -120,7 +156,7 @@ export default function Profile() {
             type="text"
             value={profile.studentId}
             disabled
-            style={{ ...styles.input, backgroundColor: '#f1f5f9', color: '#64748b' }}
+            style={{ ...styles.input, backgroundColor: 'var(--surface-soft)', color: 'var(--text-secondary)' }}
           />
         </div>
 
@@ -132,7 +168,7 @@ export default function Profile() {
             value={isEditing ? draft.faculty : profile.faculty}
             onChange={handleChange}
             disabled={!isEditing}
-            style={{ ...styles.input, backgroundColor: isEditing ? '#fff' : '#f8fafc' }}
+            style={{ ...styles.input, backgroundColor: isEditing ? 'var(--surface)' : 'var(--surface-soft)' }}
           />
           {errors.faculty && <span style={styles.error}>{errors.faculty}</span>}
         </div>
@@ -145,7 +181,7 @@ export default function Profile() {
             value={isEditing ? draft.phone : profile.phone}
             onChange={handleChange}
             disabled={!isEditing}
-            style={{ ...styles.input, backgroundColor: isEditing ? '#fff' : '#f8fafc' }}
+            style={{ ...styles.input, backgroundColor: isEditing ? 'var(--surface)' : 'var(--surface-soft)' }}
           />
           {errors.phone && <span style={styles.error}>{errors.phone}</span>}
         </div>
@@ -158,7 +194,7 @@ export default function Profile() {
             value={isEditing ? draft.campusLocation : profile.campusLocation}
             onChange={handleChange}
             disabled={!isEditing}
-            style={{ ...styles.input, backgroundColor: isEditing ? '#fff' : '#f8fafc' }}
+            style={{ ...styles.input, backgroundColor: isEditing ? 'var(--surface)' : 'var(--surface-soft)' }}
           />
         </div>
 
@@ -170,7 +206,7 @@ export default function Profile() {
             value={isEditing ? draft.bio : profile.bio}
             onChange={handleChange}
             disabled={!isEditing}
-            style={{ ...styles.input, backgroundColor: isEditing ? '#fff' : '#f8fafc' }}
+            style={{ ...styles.input, backgroundColor: isEditing ? 'var(--surface)' : 'var(--surface-soft)' }}
           />
         </div>
 
@@ -186,20 +222,21 @@ export default function Profile() {
 }
 
 const styles = {
-  container: { maxWidth: '560px', margin: '40px auto', padding: '24px', border: '1px solid #ddd', borderRadius: '10px', fontFamily: 'sans-serif', backgroundColor: '#fff' },
+  container: { maxWidth: '720px', margin: '40px auto', padding: 'clamp(18px, 4vw, 32px)', border: '1px solid var(--border)', borderRadius: '18px', fontFamily: 'sans-serif', backgroundColor: 'var(--surface)', boxShadow: 'var(--shadow)' },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' },
-  title: { margin: '0 0 4px', fontSize: '22px', color: '#1e293b' },
-  subtitle: { margin: 0, fontSize: '14px', color: '#64748b' },
-  editBtn: { padding: '8px 16px', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' },
-  statsRow: { display: 'flex', gap: '12px', marginBottom: '20px' },
-  statCard: { flex: 1, padding: '12px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: '13px', color: '#475569' },
+  title: { margin: '0 0 4px', fontSize: '22px', color: 'var(--text-primary)' },
+  subtitle: { margin: 0, fontSize: '14px', color: 'var(--text-secondary)' },
+  editBtn: { padding: '8px 16px', backgroundColor: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '4px 10px 4px 10px', cursor: 'pointer', fontWeight: '600' },
+  statsRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' },
+  statCard: { minHeight: '100px', padding: '14px', backgroundColor: 'var(--surface-soft)', border: '1px solid var(--border)', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'center' },
   form: { display: 'flex', flexDirection: 'column', gap: '14px' },
   field: { display: 'flex', flexDirection: 'column', gap: '4px' },
-  label: { fontSize: '13px', fontWeight: '600', color: '#334155' },
-  input: { padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px' },
+  label: { fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)' },
+  input: { padding: '10px', borderRadius: '6px', border: '1px solid var(--border-strong)', fontSize: '14px', backgroundColor: 'var(--surface)', color: 'var(--text-primary)' },
   error: { color: '#dc2626', fontSize: '12px' },
   actionRow: { display: 'flex', gap: '10px', marginTop: '8px' },
-  saveBtn: { flex: 1, padding: '11px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' },
-  cancelBtn: { flex: 1, padding: '11px', backgroundColor: '#e2e8f0', color: '#334155', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' },
-  successBox: { padding: '10px 14px', backgroundColor: '#dcfce7', color: '#166534', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' },
+  saveBtn: { flex: 1, padding: '11px', backgroundColor: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '4px 10px 4px 10px', fontWeight: '600', cursor: 'pointer' },
+  cancelBtn: { flex: 1, padding: '11px', backgroundColor: 'var(--surface-soft)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' },
+  successBox: { padding: '10px 14px', backgroundColor: 'var(--green-soft)', color: 'var(--green-text)', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' },
+  errorBox: { padding: '10px 14px', backgroundColor: 'var(--red-soft)', color: 'var(--red-text)', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' },
 };

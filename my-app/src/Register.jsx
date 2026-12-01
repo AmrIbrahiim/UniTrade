@@ -74,23 +74,34 @@ export default function Register({ onNavigate }) {
           alert(data.message);
         }
       } catch (error) {
-        alert('تأكد إن سيرفر الباك إند شغال على بورت 5000');
+        alert('Unable to reach the server. Check that the backend is running on port 5000.');
       }
     }
   };
 //------------------------------------------------------
   return (
-    <div style={styles.container}>
-      <h2 style={styles.title}>UniTrade - Student Registration</h2>
-      <p style={styles.subtitle}>Create your campus marketplace account</p>
-
-      {submitted && (
-        <div style={styles.successBox}>
-          Account created successfully for <strong>{formData.fullName}</strong>!
+    <div style={styles.container} className="auth-layout">
+      <aside className="auth-story">
+        <div className="auth-story-top">
+          <span className="auth-story-kicker">PASS IT FORWARD</span>
+          <h1>Your campus<br />has what you need.</h1>
+          <p>Join the student exchange. Share useful things, find your next-semester essentials, and meet up on familiar ground.</p>
         </div>
-      )}
+        <div className="auth-story-bottom">
+          <span className="auth-route-label"><span /> Library · Main Quad · Student Hub</span>
+        </div>
+      </aside>
+      <div className="auth-card">
+        <h2 style={styles.title}>Create your account</h2>
+        <p style={styles.subtitle}>Join the campus exchange</p>
 
-      <form onSubmit={handleSubmit} noValidate style={styles.form}>
+        {submitted && (
+          <div style={styles.successBox}>
+            Account created successfully for <strong>{formData.fullName}</strong>!
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} noValidate style={styles.form}>
         <div style={styles.field}>
           <label style={styles.label}>Full Name</label>
           <input
@@ -166,31 +177,32 @@ export default function Register({ onNavigate }) {
         </div>
 
         <button type="submit" style={styles.button}>Register</button>
-      </form>
+        </form>
 
-      {onNavigate && (
-        <p style={styles.footerText}>
-          Already have an account?{' '}
-          <button type="button" onClick={() => onNavigate('login')} style={styles.linkBtn}>
-            Login here
-          </button>
-        </p>
-      )}
+        {onNavigate && (
+          <p style={styles.footerText}>
+            Already have an account?{' '}
+            <button type="button" onClick={() => onNavigate('login')} style={styles.linkBtn}>
+              Login here
+            </button>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
 
 const styles = {
-  container: { maxWidth: '440px', margin: '40px auto', padding: '24px', border: '1px solid #ddd', borderRadius: '10px', fontFamily: 'sans-serif', backgroundColor: '#fff' },
-  title: { margin: '0 0 6px', fontSize: '22px', color: '#1e293b' },
-  subtitle: { margin: '0 0 20px', fontSize: '14px', color: '#64748b' },
+  container: { maxWidth: '940px', margin: '48px auto', padding: '0 20px', fontFamily: 'sans-serif' },
+  title: { margin: '0 0 6px', fontSize: '22px', color: 'var(--text-primary)' },
+  subtitle: { margin: '0 0 20px', fontSize: '14px', color: 'var(--text-secondary)' },
   form: { display: 'flex', flexDirection: 'column', gap: '14px' },
   field: { display: 'flex', flexDirection: 'column', gap: '4px' },
-  label: { fontSize: '13px', fontWeight: '600', color: '#334155' },
-  input: { padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '14px' },
+  label: { fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)' },
+  input: { padding: '10px', borderRadius: '6px', border: '1px solid var(--border-strong)', fontSize: '14px', backgroundColor: 'var(--surface-soft)', color: 'var(--text-primary)' },
   error: { color: '#dc2626', fontSize: '12px' },
   button: { marginTop: '8px', padding: '12px', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '15px', fontWeight: '600', cursor: 'pointer' },
-  successBox: { padding: '10px 14px', backgroundColor: '#dcfce7', color: '#166534', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' },
-  footerText: { marginTop: '16px', textAlign: 'center', fontSize: '13px', color: '#475569' },
-  linkBtn: { background: 'none', border: 'none', color: '#2563eb', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' },
+  successBox: { padding: '10px 14px', backgroundColor: 'var(--green-soft)', color: 'var(--green-text)', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' },
+  footerText: { marginTop: '16px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' },
+  linkBtn: { background: 'none', border: 'none', color: 'var(--brand)', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' },
 };
