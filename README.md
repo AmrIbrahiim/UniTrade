@@ -17,7 +17,6 @@
 
 <p align="center">
   <a href="https://amribrahiim.github.io/UniTrade/" target="_blank">
-    <img src="https://img.shields.io/badge/🌐_Live_Demo-https%3A%2F%2Famribrahiim.github.io%2FUniTrade%2F-black?style=for-the-badge" alt="Live Demo Link"/>
   </a>
 </p>
 
