@@ -154,6 +154,19 @@ cd backend && npm test
 cd my-app && npm test
 ```
 
+## 👥 Team / Contributors
+
+| Member | Role | GitHub |
+|--------|------|--------|
+| AmrIbrahiim | Project Lead / Full-Stack | [@AmrIbrahiim](https://github.com/AmrIbrahiim) |
+| Mohamed Oraby | Frontend Developer | [@MohamedOraby](https://github.com/MohamedOraby) |
+| Yahya Nageh | Backend Developer | [@YahyaNageh](https://github.com/YahyaNageh) |
+| Mohaemd Mashoot | Frontend Developer | [@MohaemdMashoot](https://github.com/MohaemdMashoot) |
+| Yousef Ehab | Backend Developer | [@YousefEhab](https://github.com/YousefEhab) |
+| Ahmed Azzam | Full-Stack Developer | [@ahmedazzam3575-hub](https://github.com/ahmedazzam3575-hub) |
+
+> 💡 **Note:** GitHub's automatic "Contributors" badge on this repo is generated from git commit history. If you'd like your name to appear there, make a commit to this repo (or ask to be added as a collaborator so you can push commits).
+
 ## 🤝 Contributing
 
 Contributions are welcome!  
