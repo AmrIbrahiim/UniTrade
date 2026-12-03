@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { API_URL } from './api';
 
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
@@ -13,7 +14,7 @@ export default function Profile() {
   useEffect(() => {
     const fetchItems = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/items');
+        const response = await fetch(`${API_URL}/api/items`);
         if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
         const data = await response.json();
         if (!data.success) throw new Error(data.message || 'Unable to load marketplace statistics');

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_URL } from './api';
 
 export default function Marketplace({ onNavigate }) {
   const savedUser = JSON.parse(localStorage.getItem('user'));
@@ -37,7 +38,7 @@ export default function Marketplace({ onNavigate }) {
   // Load listings from the backend.
   const fetchItems = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/items');
+      const res = await fetch(`${API_URL}/api/items`);
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Unable to load items');
@@ -96,7 +97,7 @@ export default function Marketplace({ onNavigate }) {
     else updatedReviews.push(review);
 
     try {
-      const response = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const response = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reviews: updatedReviews })
@@ -152,8 +153,8 @@ export default function Marketplace({ onNavigate }) {
     }
 
     const url = editingId
-      ? `http://localhost:5000/api/items/${editingId}`
-      : 'http://localhost:5000/api/items';
+      ? `${API_URL}/api/items/${editingId}`
+      : `${API_URL}/api/items`;
     const method = editingId ? 'PUT' : 'POST';
 
     try {
@@ -198,7 +199,7 @@ export default function Marketplace({ onNavigate }) {
     }
 
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const res = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -226,7 +227,7 @@ export default function Marketplace({ onNavigate }) {
     );
 
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const res = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ requests: updatedRequests })
@@ -247,7 +248,7 @@ export default function Marketplace({ onNavigate }) {
     const updatedQty = (item.quantity ?? 0) + 1;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const res = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ quantity: updatedQty, requests: updatedRequests })
@@ -267,7 +268,7 @@ export default function Marketplace({ onNavigate }) {
     );
 
     try {
-      const response = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const response = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ requests: updatedRequests })
@@ -299,7 +300,7 @@ export default function Marketplace({ onNavigate }) {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this listing? This action cannot be undone.')) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/api/items/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Unable to delete item');
       await fetchItems();

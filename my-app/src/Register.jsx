@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_URL } from './api';
 
 export default function Register({ onNavigate }) {
   const [formData, setFormData] = useState({
@@ -54,7 +55,7 @@ export default function Register({ onNavigate }) {
 
     if (Object.keys(validationErrors).length === 0) {
       try {
-        const response = await fetch('http://localhost:5000/api/register', {
+        const response = await fetch(`${API_URL}/api/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
