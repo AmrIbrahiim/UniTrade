@@ -54,7 +54,9 @@ app.post('/api/register', async (req, res) => {
     await newUser.save();
     res.status(201).json({ success: true, message: 'Account created successfully.' });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'An error occurred while registering.' });
+    res.status(500).json({ success: false, message: 'An error occurred while registering.' });    git add README.md backend/server.js backend/package.json backend/.env.example my-app/.env.example my-app/src/api.js my-app/src/Login.jsx my-app/src/Marketplace.jsx my-app/src/Profile.jsx my-app/src/Register.jsx
+    git commit -m "Prepare app for production deployment"
+    git push origin main
   }
 });
 
