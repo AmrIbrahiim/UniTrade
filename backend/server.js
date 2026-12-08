@@ -7,11 +7,11 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: '*' }));
 app.use(express.json({ limit: '5mb' }));
 
 // Connect to MongoDB.
-const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/unitrade';
+const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/unitrade';
 
 // Student account schema.
 const userSchema = new mongoose.Schema({
@@ -511,7 +511,6 @@ app.delete('/api/items/:id', authenticateUser, async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-
 mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
   .then(() => {
     console.log(`Connected to MongoDB: ${mongoose.connection.name}`);

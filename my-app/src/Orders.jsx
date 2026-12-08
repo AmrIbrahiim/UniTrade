@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { API_URL } from './api';
 
 const statusStyles = {
   pending: { backgroundColor: 'var(--yellow-soft)', color: 'var(--yellow-text)' },
@@ -23,7 +24,7 @@ export default function Orders({ onNavigate }) {
       setError('');
 
       try {
-        const response = await fetch('http://localhost:5000/api/orders/mine', {
+        const response = await fetch(`${API_URL}/api/orders/mine`, {
           headers: { Authorization: `Bearer ${savedUser.token || ''}` }
         });
         const data = await response.json();

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { API_URL } from './api';
 
 export default function Register({ onNavigate }) {
   const [formData, setFormData] = useState({
     fullName: '',
     universityEmail: '',
     studentId: '',
+    whatsappNumber: '',
     role: 'buyer',
     password: '',
     confirmPassword: '',
@@ -27,6 +29,10 @@ export default function Register({ onNavigate }) {
       newErrors.studentId = 'Student ID is required.';
     } else if (!/^\d{5,12}$/.test(formData.studentId)) {
       newErrors.studentId = 'Student ID must be between 5 and 12 digits.';
+    }
+    const whatsappNumber = formData.whatsappNumber.trim().replace(/[\s()-]/g, '');
+    if (whatsappNumber && !(/^01[0125]\d{8}$/.test(whatsappNumber) || /^\+?[1-9]\d{7,14}$/.test(whatsappNumber))) {
+      newErrors.whatsappNumber = 'Enter a valid number with country code, such as +201012345678.';
     }
     if (!formData.password) {
       newErrors.password = 'Password is required.';
@@ -54,13 +60,14 @@ export default function Register({ onNavigate }) {
 
     if (Object.keys(validationErrors).length === 0) {
       try {
-        const response = await fetch('http://localhost:5000/api/register', {
+        const response = await fetch(`${API_URL}/api/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             fullName: formData.fullName,
             email: formData.universityEmail,
             studentId: formData.studentId,
+            whatsappNumber: formData.whatsappNumber,
             role: formData.role,
             password: formData.password
           })
@@ -139,6 +146,19 @@ export default function Register({ onNavigate }) {
             style={styles.input}
           />
           {errors.studentId && <span style={styles.error}>{errors.studentId}</span>}
+        </div>
+
+        <div style={styles.field}>
+          <label style={styles.label}>WhatsApp Number (Optional)</label>
+          <input
+            type="tel"
+            name="whatsappNumber"
+            value={formData.whatsappNumber}
+            onChange={handleChange}
+            placeholder="+201012345678"
+            style={styles.input}
+          />
+          {errors.whatsappNumber && <span style={styles.error}>{errors.whatsappNumber}</span>}
         </div>
 
         <div style={styles.field}>

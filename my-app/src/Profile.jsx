@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { API_URL } from './api';
 
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [errors, setErrors] = useState({});
   const [items, setItems] = useState([]);
   const [statsError, setStatsError] = useState('');
@@ -13,7 +15,7 @@ export default function Profile() {
   useEffect(() => {
     const fetchItems = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/items');
+        const response = await fetch(`${API_URL}/api/items`);
         if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
         const data = await response.json();
         if (!data.success) throw new Error(data.message || 'Unable to load marketplace statistics');
@@ -46,7 +48,7 @@ export default function Profile() {
     universityEmail: savedUser.email || '',
     studentId: savedUser.studentId || '',
     faculty: 'Faculty of Science - CS & Math',
-    phone: '',
+    phone: savedUser.whatsappNumber || '',
     campusLocation: 'Giza Campus',
     bio: '',
   });
@@ -58,8 +60,9 @@ export default function Profile() {
     if (!draft.fullName.trim()) {
       newErrors.fullName = 'Full name cannot be empty.';
     }
-    if (!/^01[0125]\d{8}$/.test(draft.phone)) {
-      newErrors.phone = 'Enter a valid 11-digit Egyptian phone number.';
+    const phone = draft.phone.trim().replace(/[\s()-]/g, '');
+    if (phone && !(/^01[0125]\d{8}$/.test(phone) || /^\+?[1-9]\d{7,14}$/.test(phone))) {
+      newErrors.phone = 'Enter a valid number with country code, such as +201012345678.';
     }
     if (!draft.faculty.trim()) {
       newErrors.faculty = 'Faculty/Department is required.';
@@ -75,21 +78,47 @@ export default function Profile() {
     }
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length === 0) {
-      setProfile(draft);
+    setSaveError('');
+    if (Object.keys(validationErrors).length > 0) return;
+
+    try {
+      const response = await fetch(`${API_URL}/api/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${savedUser.token || ''}`
+        },
+        body: JSON.stringify({ whatsappNumber: draft.phone })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Unable to save your WhatsApp number.');
+      }
+
+      const updatedProfile = { ...draft, phone: data.user.whatsappNumber };
+      setProfile(updatedProfile);
+      setDraft(updatedProfile);
+      localStorage.setItem('user', JSON.stringify({
+        ...savedUser,
+        whatsappNumber: data.user.whatsappNumber
+      }));
       setIsEditing(false);
       setSavedMessage('Profile updated successfully!');
       setTimeout(() => setSavedMessage(''), 3000);
+    } catch (error) {
+      console.error('Unable to save profile:', error);
+      setSaveError(error.message || 'Unable to save your WhatsApp number.');
     }
   };
 
   const handleCancel = () => {
     setDraft(profile);
     setErrors({});
+    setSaveError('');
     setIsEditing(false);
   };
 
@@ -108,6 +137,7 @@ export default function Profile() {
       </div>
 
       {savedMessage && <div style={styles.successBox}>{savedMessage}</div>}
+      {saveError && <div role="alert" style={styles.errorBox}>{saveError}</div>}
       {statsError && <div role="alert" style={styles.errorBox}>{statsError}</div>}
 
       <div style={styles.statsRow}>
@@ -174,13 +204,14 @@ export default function Profile() {
         </div>
 
         <div style={styles.field}>
-          <label style={styles.label}>Phone Number (for buyer/seller contact)</label>
+          <label style={styles.label}>WhatsApp Number (Optional)</label>
           <input
-            type="text"
+            type="tel"
             name="phone"
             value={isEditing ? draft.phone : profile.phone}
             onChange={handleChange}
             disabled={!isEditing}
+            placeholder="+201012345678"
             style={{ ...styles.input, backgroundColor: isEditing ? 'var(--surface)' : 'var(--surface-soft)' }}
           />
           {errors.phone && <span style={styles.error}>{errors.phone}</span>}

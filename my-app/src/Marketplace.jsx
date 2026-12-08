@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { API_URL } from './api';
 
 export default function Marketplace({ onNavigate }) {
   const savedUser = JSON.parse(localStorage.getItem('user'));
   const isLoggedIn = Boolean(savedUser && savedUser.email);
+  const isAdmin = isLoggedIn && savedUser.role === 'admin';
+  const authHeaders = () => ({ Authorization: `Bearer ${savedUser?.token || ''}` });
 
   const [items, setItems] = useState([]);
   const [loadError, setLoadError] = useState('');
@@ -11,6 +14,8 @@ export default function Marketplace({ onNavigate }) {
   const [sortBy, setSortBy] = useState('newest');
   const [editingId, setEditingId] = useState(null);
   const [detailItemId, setDetailItemId] = useState(null);
+  const [itemContacts, setItemContacts] = useState(null);
+  const [contactError, setContactError] = useState('');
   const [showCart, setShowCart] = useState(false);
   const [cart, setCart] = useState(() => {
     try {
@@ -37,7 +42,7 @@ export default function Marketplace({ onNavigate }) {
   // Load listings from the backend.
   const fetchItems = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/items');
+      const res = await fetch(`${API_URL}/api/items`);
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Unable to load items');
@@ -56,6 +61,33 @@ export default function Marketplace({ onNavigate }) {
   useEffect(() => {
     localStorage.setItem(`unitrade-cart:${savedUser?.email || 'guest'}`, JSON.stringify(cart));
   }, [cart, savedUser?.email]);
+
+  useEffect(() => {
+    let active = true;
+    setItemContacts(null);
+    setContactError('');
+
+    if (!detailItemId || !isLoggedIn) return () => { active = false; };
+
+    const fetchContacts = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/items/${detailItemId}/contacts`, {
+          headers: { Authorization: `Bearer ${savedUser?.token || ''}` }
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Unable to load WhatsApp contact details.');
+        }
+        if (active) setItemContacts(data);
+      } catch (error) {
+        console.error('Unable to load WhatsApp contacts:', error);
+        if (active) setContactError('WhatsApp contact details are unavailable right now.');
+      }
+    };
+
+    fetchContacts();
+    return () => { active = false; };
+  }, [detailItemId, isLoggedIn, savedUser?.token]);
 
   const detailItem = items.find((item) => item._id === detailItemId);
   const cartItems = cart
@@ -96,9 +128,9 @@ export default function Marketplace({ onNavigate }) {
     else updatedReviews.push(review);
 
     try {
-      const response = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const response = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ reviews: updatedReviews })
       });
       const data = await response.json();
@@ -151,20 +183,23 @@ export default function Marketplace({ onNavigate }) {
       return alert('Enter an item title and a price greater than zero.');
     }
 
+    const itemBeingEdited = editingId
+      ? items.find((item) => item._id === editingId)
+      : null;
     const url = editingId
-      ? `http://localhost:5000/api/items/${editingId}`
-      : 'http://localhost:5000/api/items';
+      ? `${API_URL}/api/items/${editingId}`
+      : `${API_URL}/api/items`;
     const method = editingId ? 'PUT' : 'POST';
 
     try {
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({
           ...formData,
           price: Number(formData.price),
           quantity: Number(formData.quantity) || 1,
-          sellerEmail: savedUser.email
+          sellerEmail: itemBeingEdited ? itemBeingEdited.sellerEmail : savedUser.email
         })
       });
       const data = await res.json();
@@ -182,36 +217,43 @@ export default function Marketplace({ onNavigate }) {
   const handleReserveToggle = async (item) => {
     if (!isLoggedIn) return alert('Sign in to request a copy.');
     const currentRequests = item.requests || [];
-    const currentQty = item.quantity ?? 1;
     const isReservedByMe = currentRequests.some((r) => r.buyerEmail === savedUser.email);
 
-    let updatedRequests;
-    let updatedQty;
-
-    if (isReservedByMe) {
-      updatedRequests = currentRequests.filter((r) => r.buyerEmail !== savedUser.email);
-      updatedQty = currentQty + 1;
-    } else {
-      if (currentQty <= 0) return alert('This item is out of stock.');
-      updatedRequests = [...currentRequests, { buyerEmail: savedUser.email, sellerReply: '', status: 'pending' }];
-      updatedQty = currentQty - 1;
-    }
-
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${item._id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          quantity: updatedQty,
-          requests: updatedRequests
-        })
+      const res = await fetch(`${API_URL}/api/orders/${isReservedByMe ? 'cancel' : 'reserve'}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ itemId: item._id, buyerEmail: savedUser.email })
       });
       const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.message || 'Unable to update request');
+      if (!res.ok || !data.success) throw new Error(data.message || 'Unable to update reservation');
       await fetchItems();
     } catch (err) {
       console.error('Error updating reservation:', err);
-      alert('Unable to update the reservation.');
+      alert(err.message || 'Unable to update the reservation.');
+    }
+  };
+
+  const handleReserveFromCart = async (item) => {
+    if (!isLoggedIn) return alert('Sign in to request a copy.');
+
+    try {
+      const res = await fetch(`${API_URL}/api/orders/reserve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ itemId: item._id, buyerEmail: savedUser.email })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Unable to reserve this item');
+
+      setCart((current) => current.flatMap((entry) => {
+        if (entry.itemId !== item._id) return [entry];
+        return entry.quantity > 1 ? [{ ...entry, quantity: entry.quantity - 1 }] : [];
+      }));
+      await fetchItems();
+    } catch (err) {
+      console.error('Error reserving cart item:', err);
+      alert(err.message || 'Unable to reserve this item.');
     }
   };
 
@@ -226,9 +268,9 @@ export default function Marketplace({ onNavigate }) {
     );
 
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const res = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ requests: updatedRequests })
       });
       const data = await res.json();
@@ -247,9 +289,9 @@ export default function Marketplace({ onNavigate }) {
     const updatedQty = (item.quantity ?? 0) + 1;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const res = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ quantity: updatedQty, requests: updatedRequests })
       });
       const data = await res.json();
@@ -267,9 +309,9 @@ export default function Marketplace({ onNavigate }) {
     );
 
     try {
-      const response = await fetch(`http://localhost:5000/api/items/${item._id}`, {
+      const response = await fetch(`${API_URL}/api/items/${item._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ requests: updatedRequests })
       });
       const data = await response.json();
@@ -299,7 +341,10 @@ export default function Marketplace({ onNavigate }) {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this listing? This action cannot be undone.')) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/items/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/api/items/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Unable to delete item');
       await fetchItems();
@@ -312,7 +357,7 @@ export default function Marketplace({ onNavigate }) {
   // Count incoming seller requests and buyer reservations.
   const incomingRequestsCount = isLoggedIn
     ? items
-        .filter((i) => i.sellerEmail === savedUser.email)
+        .filter((i) => isAdmin || i.sellerEmail === savedUser.email)
         .reduce((sum, i) => sum + (i.requests ? i.requests.length : 0), 0)
     : 0;
 
@@ -322,7 +367,7 @@ export default function Marketplace({ onNavigate }) {
 
   const categories = ['All', 'Textbooks', 'Electronics', 'Lab & Engineering Tools', 'Supplies'];
   if (isLoggedIn) {
-    categories.push('My Listings');
+    categories.push(isAdmin ? 'Manage Listings' : 'My Listings');
     categories.push('My Requests');
   }
 
@@ -333,6 +378,9 @@ export default function Marketplace({ onNavigate }) {
         item.title.toLowerCase().includes(search.toLowerCase()) ||
         (item.description && item.description.toLowerCase().includes(search.toLowerCase()));
 
+      if (selectedCategory === 'Manage Listings') {
+        return matchesSearch && isAdmin;
+      }
       if (selectedCategory === 'My Listings') {
         return matchesSearch && isLoggedIn && item.sellerEmail === savedUser.email;
       }
@@ -558,7 +606,7 @@ export default function Marketplace({ onNavigate }) {
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat;
               let badgeCount = 0;
-              if (cat === 'My Listings') badgeCount = incomingRequestsCount;
+              if (cat === (isAdmin ? 'Manage Listings' : 'My Listings')) badgeCount = incomingRequestsCount;
               if (cat === 'My Requests') badgeCount = myRequestsCount;
 
               return (
@@ -588,6 +636,7 @@ export default function Marketplace({ onNavigate }) {
           ) : (
             filteredItems.map((item) => {
               const isOwner = isLoggedIn && savedUser.email === item.sellerEmail;
+              const canManageItem = isOwner || isAdmin;
               const qty = item.quantity ?? 1;
               const requests = item.requests || [];
               const reviews = item.reviews || [];
@@ -602,8 +651,8 @@ export default function Marketplace({ onNavigate }) {
                   key={item._id}
                   style={{
                     ...styles.card,
-                    borderTop: isOwner ? '3px solid var(--accent)' : '3px solid var(--brand)',
-                    opacity: isOutOfStock && !isOwner && !myRequest ? 0.72 : 1
+                    borderTop: canManageItem ? '3px solid var(--accent)' : '3px solid var(--brand)',
+                    opacity: isOutOfStock && !canManageItem && !myRequest ? 0.72 : 1
                   }}
                 >
                   <div>
@@ -710,7 +759,7 @@ export default function Marketplace({ onNavigate }) {
                     <button type="button" onClick={() => setDetailItemId(item._id)} style={styles.detailBtn}>
                       View Details
                     </button>
-                    {isOwner ? (
+                    {canManageItem ? (
                       <>
                         <button onClick={() => handleEdit(item)} style={styles.editBtn}>Edit</button>
                         <button onClick={() => handleDelete(item._id)} style={styles.deleteBtn}>Delete</button>
@@ -756,6 +805,47 @@ export default function Marketplace({ onNavigate }) {
               <p><strong>{detailItem.price} EGP</strong> · {detailItem.category} · {detailItem.condition}</p>
               <p>{detailItem.description || 'No additional description provided.'}</p>
               <p>Seller: {detailItem.sellerEmail} · {detailItem.quantity ?? 1} available</p>
+              <section style={styles.contactSection} aria-label="WhatsApp contact options">
+                <h3 style={styles.contactHeading}>WhatsApp</h3>
+                {!isLoggedIn && <p style={styles.mutedText}>Sign in to view contact options.</p>}
+                {contactError && <p role="alert" style={styles.contactError}>{contactError}</p>}
+                {isLoggedIn && !itemContacts && !contactError && <p style={styles.mutedText}>Loading contact options...</p>}
+                {itemContacts && detailItem.sellerEmail !== savedUser.email && (
+                  itemContacts.seller?.whatsappNumber ? (
+                    <WhatsAppContactLink
+                      phoneNumber={itemContacts.seller.whatsappNumber}
+                      label={`Message ${itemContacts.seller.fullName} on WhatsApp`}
+                      message={`Hi, I am interested in ${detailItem.title}.`}
+                    />
+                  ) : (
+                    <p style={styles.mutedText}>
+                      {itemContacts.seller?.fullName || 'The seller'} has not added a WhatsApp number yet.
+                    </p>
+                  )
+                )}
+                {itemContacts && detailItem.sellerEmail === savedUser.email && (
+                  itemContacts.buyers.length ? (
+                    <div style={styles.contactList}>
+                      {itemContacts.buyers.map((buyer) => (
+                        <div key={buyer.email} style={styles.contactPerson}>
+                          <strong>{buyer.fullName}</strong>
+                          {buyer.whatsappNumber ? (
+                            <WhatsAppContactLink
+                              phoneNumber={buyer.whatsappNumber}
+                              label={`Message ${buyer.fullName} on WhatsApp`}
+                              message={`Hi ${buyer.fullName}, I am contacting you about ${detailItem.title}.`}
+                            />
+                          ) : (
+                            <span style={styles.mutedText}>No WhatsApp number added.</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p style={styles.mutedText}>Buyer WhatsApp contacts appear here after they reserve this item.</p>
+                  )
+                )}
+              </section>
               <hr style={styles.divider} />
               <h3>Reviews ({(detailItem.reviews || []).length})</h3>
               {(detailItem.reviews || []).length ? (
@@ -809,29 +899,51 @@ export default function Marketplace({ onNavigate }) {
               ) : (
                 <>
                   <div style={styles.cartList}>
-                    {cartItems.map(({ item, quantity }) => (
-                      <article key={item._id} style={styles.cartRow}>
-                        <div>
-                          <strong>{item.title}</strong>
-                          <div>{item.price} EGP each · {item.price * quantity} EGP</div>
-                          {quantity > (item.quantity ?? 1) && <span style={styles.stockWarning}>Only {item.quantity ?? 1} currently available</span>}
-                        </div>
-                        <div style={styles.quantityControls}>
-                          <button type="button" onClick={() => updateCartQuantity(item, quantity - 1)} aria-label={`Remove one ${item.title}`}>−</button>
-                          <span>{quantity}</span>
-                          <button
-                            type="button"
-                            onClick={() => updateCartQuantity(item, quantity + 1)}
-                            disabled={quantity >= (item.quantity ?? 1)}
-                            aria-label={`Add one ${item.title}`}
-                          >+</button>
-                          <button type="button" onClick={() => updateCartQuantity(item, 0)} style={styles.removeCartBtn}>Remove</button>
-                        </div>
-                      </article>
-                    ))}
+                    {cartItems.map(({ item, quantity }) => {
+                      const alreadyReserved = isLoggedIn && (item.requests || [])
+                        .some((request) => request.buyerEmail === savedUser.email);
+                      const isOwnListing = isLoggedIn && item.sellerEmail === savedUser.email;
+                      const cannotReserve = alreadyReserved || isOwnListing || (item.quantity ?? 1) <= 0;
+                      const reserveLabel = isOwnListing
+                        ? 'Your listing'
+                        : alreadyReserved
+                          ? '1 copy reserved'
+                          : (item.quantity ?? 1) <= 0
+                            ? 'Out of stock'
+                            : 'Reserve 1';
+
+                      return (
+                        <article key={item._id} style={styles.cartRow}>
+                          <div>
+                            <strong>{item.title}</strong>
+                            <div>{item.price} EGP each · {item.price * quantity} EGP</div>
+                            {quantity > (item.quantity ?? 1) && <span style={styles.stockWarning}>Only {item.quantity ?? 1} currently available</span>}
+                          </div>
+                          <div style={styles.quantityControls}>
+                            <button type="button" onClick={() => updateCartQuantity(item, quantity - 1)} aria-label={`Remove one ${item.title}`}>−</button>
+                            <span>{quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(item, quantity + 1)}
+                              disabled={quantity >= (item.quantity ?? 1)}
+                              aria-label={`Add one ${item.title}`}
+                            >+</button>
+                            <button type="button" onClick={() => updateCartQuantity(item, 0)} style={styles.removeCartBtn}>Remove</button>
+                            <button
+                              type="button"
+                              onClick={() => handleReserveFromCart(item)}
+                              disabled={cannotReserve}
+                              style={cannotReserve ? styles.cartReserveDisabledBtn : styles.cartReserveBtn}
+                            >
+                              {reserveLabel}
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                   <div style={styles.cartTotal}>Estimated total: {cartTotal} EGP</div>
-                  <p style={styles.mutedText}>This cart is a selection summary; item requests are submitted separately from each listing.</p>
+                  <p style={styles.mutedText}>Reserve one copy here to send a request to the seller. That copy will be removed from your cart.</p>
                 </>
               )}
             </section>
@@ -839,6 +951,24 @@ export default function Marketplace({ onNavigate }) {
         )}
       </div>
     </div>
+  );
+}
+
+function WhatsAppContactLink({ phoneNumber, label, message }) {
+  const phoneDigits = phoneNumber.replace(/\D/g, '');
+  const href = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`;
+
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" style={styles.whatsAppLink}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="currentColor" />
+        <path
+          d="M8.2 6.9c-.4 0-.8.2-1 .6-.4.5-.8 1.2-.8 2.2 0 1.2.8 2.5 1 2.8.2.3 1.7 2.8 4.2 3.8 2 .8 2.4.7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.3-.2-.6-.3l-1.8-.9c-.2-.1-.4-.1-.6.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.3-.8-.7-1.3-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9c-.2-.5-.4-.5-.6-.5h-.6Z"
+          fill="white"
+        />
+      </svg>
+      <span>{label}</span>
+    </a>
   );
 }
 
@@ -915,11 +1045,19 @@ const styles = {
   reviewList: { display: 'grid', gap: '10px' },
   review: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '6px 12px', padding: '12px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--surface-soft)' },
   reviewForm: { display: 'grid', gap: '10px', marginTop: '20px' },
+  contactSection: { display: 'grid', gap: '8px', margin: '14px 0', padding: '12px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--surface-soft)' },
+  contactHeading: { margin: 0, fontSize: '15px', color: 'var(--text-primary)' },
+  contactList: { display: 'grid', gap: '8px' },
+  contactPerson: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' },
+  contactError: { margin: 0, color: 'var(--red-text)', fontSize: '13px' },
+  whatsAppLink: { display: 'inline-flex', alignItems: 'center', gap: '7px', width: 'fit-content', padding: '7px 10px', borderRadius: '7px', backgroundColor: '#16a34a', color: '#fff', fontSize: '13px', fontWeight: '700', textDecoration: 'none' },
   fieldLabel: { display: 'grid', gap: '6px', color: 'var(--text-primary)', fontWeight: '600', fontSize: '13px' },
   mutedText: { color: 'var(--text-secondary)', fontSize: '13px' },
   cartList: { display: 'grid', gap: '10px' },
   cartRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', padding: '12px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--surface-soft)' },
   quantityControls: { display: 'flex', alignItems: 'center', gap: '8px' },
+  cartReserveBtn: { padding: '7px 10px', border: 'none', borderRadius: '6px', backgroundColor: 'var(--brand)', color: '#fff', cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' },
+  cartReserveDisabledBtn: { padding: '7px 10px', border: 'none', borderRadius: '6px', backgroundColor: '#94a3b8', color: '#fff', cursor: 'not-allowed', fontWeight: '700', whiteSpace: 'nowrap' },
   removeCartBtn: { padding: '6px 9px', border: 'none', borderRadius: '6px', backgroundColor: 'var(--red-soft)', color: 'var(--red-text)', cursor: 'pointer' },
   stockWarning: { display: 'block', color: 'var(--red-text)', fontSize: '12px' },
   cartTotal: { marginTop: '16px', textAlign: 'right', fontSize: '18px', fontWeight: '800' }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_URL } from './api';
 
 export default function Login({ onNavigate }) {
   const [isResetMode, setIsResetMode] = useState(false);
@@ -14,7 +15,7 @@ export default function Login({ onNavigate }) {
     setMessage('');
 
     try {
-      const res = await fetch('http://localhost:5000/api/login', {
+      const res = await fetch(`${API_URL}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -41,7 +42,7 @@ export default function Login({ onNavigate }) {
     setMessage('');
 
     try {
-      const res = await fetch('http://localhost:5000/api/reset-password', {
+      const res = await fetch(`${API_URL}/api/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, studentId, newPassword })

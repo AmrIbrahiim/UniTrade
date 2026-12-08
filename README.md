@@ -60,7 +60,7 @@ cd UniTrade
 # 2. Backend
 cd backend
 npm install
-cp .env.example .env   # then set MONGODB_URI and a generated JWT_SECRET
+cp .env.example .env   # then set MONGODB_URI (or MONGO_URI) and JWT_SECRET
 npm run dev            # backend on http://localhost:5000
 
 # 3. Frontend (new terminal)
@@ -77,7 +77,7 @@ Create `backend/.env` with:
 
 ```env
 PORT=5000
-MONGODB_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/unitrades?retryWrites=true&w=majority
+MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=
 ```
 
@@ -88,6 +88,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 The backend requires `JWT_SECRET` to be at least 32 bytes and will not start without it. Keep the same secret across restarts and backend instances; changing it invalidates existing tokens. Never commit your `.env` file.
+
+The backend accepts `MONGODB_URI` or `MONGO_URI` for the database connection. Prefer `MONGODB_URI` for new deployments.
 </details>
 
 ---
@@ -183,6 +185,13 @@ npm start        # React dev server
 ```
 
 Frontend runs on: `http://localhost:3000`
+
+## 🚀 Production deployment
+
+1. **MongoDB Atlas:** Create a cluster and database user, then allow network access from `0.0.0.0/0` so Render can connect. Copy the Atlas connection string and replace its username, password, and database name.
+2. **Render (backend):** Create a Web Service from this GitHub repository. Set the root directory to `backend`, the build command to `npm install`, and the start command to `npm start`. Add the environment variables `MONGO_URI` (the Atlas connection string) and `NODE_ENV=production`. Render provides `PORT` automatically.
+3. **Vercel (frontend):** Import the same repository as a separate project. Set the root directory to `my-app`, the build command to `npm run build`, and the output directory to `build`. Set `REACT_APP_API_URL` to the Render service URL (for example, `https://your-backend.onrender.com`) and redeploy after setting it.
+4. Confirm the Vercel site can load items and create an account. If the frontend was deployed before the backend URL was set, trigger a new Vercel deployment because CRA embeds this variable during build.
 
 ### 4️⃣ Seed demo users (optional)
 
