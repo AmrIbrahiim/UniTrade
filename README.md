@@ -27,11 +27,13 @@ Whether you're offloading last semester's textbooks, selling a mini-fridge, or h
 | Area | Feature |
 |------|---------|
 | 🔐 **Auth** | Register, Login, Logout, Profile management (JWT + bcrypt) |
-| 🛒 **Marketplace** | Create, view, update, and delete listings |
+| 🛒 **Marketplace** | Manage listings, reserve items, track order history as buyer or seller, and use privacy-scoped WhatsApp contacts |
 | 🖼️ **Media** | Image upload support for listings |
 | 👤 **Profile** | Personal profile page with user details |
 | 🔒 **Security** | Protected routes, password hashing, CORS enabled |
 | 📱 **Responsive** | Mobile-friendly React frontend |
+
+Orders are stored in MongoDB's `orders` collection when a student reserves an item. Each order keeps the item details, buyer and seller names/emails, its status, and creation time.
 
 ## 🚀 Run This
 
@@ -58,7 +60,7 @@ cd UniTrade
 # 2. Backend
 cd backend
 npm install
-cp .env.example .env   # then edit .env with your MONGO_URI & JWT_SECRET
+cp .env.example .env   # then set MONGODB_URI and a generated JWT_SECRET
 npm run dev            # backend on http://localhost:5000
 
 # 3. Frontend (new terminal)
@@ -75,9 +77,17 @@ Create `backend/.env` with:
 
 ```env
 PORT=5000
-MONGO_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/unitrades?retryWrites=true&w=majority
-JWT_SECRET=any_random_secret_here
+MONGODB_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/unitrades?retryWrites=true&w=majority
+JWT_SECRET=
 ```
+
+Generate a unique random secret and paste it into `JWT_SECRET` before starting the backend:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+The backend requires `JWT_SECRET` to be at least 32 bytes and will not start without it. Keep the same secret across restarts and backend instances; changing it invalidates existing tokens. Never commit your `.env` file.
 </details>
 
 ---
@@ -148,9 +158,11 @@ Create a `.env` file (copy from `.env.example`):
 
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_super_secret_key
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=
 ```
+
+Generate a unique secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` and set it in `.env`. The backend refuses to start if the value is missing or shorter than 32 bytes.
 
 Start the dev server:
 
@@ -192,6 +204,10 @@ node data/demoUsers.js   # if you want sample accounts
 | DELETE | `/api/listings/:id` | Delete a listing | Yes |
 
 *(Routes may vary slightly — check `backend/routes/` for exact paths.)*
+
+### Order history
+
+`GET /api/orders/mine` requires a bearer token and returns the signed-in user's reservations as buyer or seller, newest first. Each record includes the item snapshot, other party's contact name/email, and its `pending`, `completed`, `cancelled`, or `declined` status.
 
 ## 🧪 Testing
 

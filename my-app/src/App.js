@@ -3,6 +3,7 @@ import Register from './Register';
 import Login from './Login';
 import Profile from './Profile';
 import Marketplace from './Marketplace';
+import Orders from './Orders';
 
 export default function App() {
   const [page, setPage] = useState('marketplace');
@@ -50,6 +51,9 @@ export default function App() {
             </>
           ) : (
             <>
+              <button type="button" onClick={() => setPage('orders')} className={navButtonClass('orders')}>
+                Orders
+              </button>
               <button type="button" onClick={() => setPage('profile')} className={navButtonClass('profile')}>
                 Profile
               </button>
@@ -76,6 +80,7 @@ export default function App() {
         {page === 'register' && <Register onNavigate={setPage} />}
         {page === 'login' && <Login onNavigate={setPage} onLoginSuccess={() => setPage('marketplace')} />}
         {page === 'profile' && <Profile />}
+        {page === 'orders' && <Orders onNavigate={setPage} />}
       </main>
     </div>
   );
