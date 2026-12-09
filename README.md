@@ -188,10 +188,11 @@ Frontend runs on: `http://localhost:3000`
 
 ## 🚀 Production deployment
 
-1. **Secure MongoDB Atlas:** Rotate any database credentials that have been exposed, then create or update the database user and copy the new connection string. Configure Atlas Network Access to allow the Render service's outbound IP addresses; avoid opening access to `0.0.0.0/0` when possible.
-2. **Deploy the backend to Render:** In Render, create a Blueprint from this repository and use the included `render.yaml`. Enter the new Atlas connection string when prompted for `MONGODB_URI`; the Blueprint generates `JWT_SECRET`. The API health check is `/api/items`.
-3. **Deploy the frontend to Vercel:** Import the same repository as a separate project. Set the root directory to `my-app`, the build command to `npm run build`, and the output directory to `build`. Set `REACT_APP_API_URL` to the Render service URL (for example, `https://unitrade-api.onrender.com`) and deploy.
-4. Confirm the Vercel site can load items and create an account. If the frontend was deployed before setting `REACT_APP_API_URL`, redeploy because Create React App embeds this variable during the build.
+Deploy the backend and frontend as **two Vercel projects** from the same GitHub repository:
+
+1. **Backend:** Import the repository in Vercel, set the root directory to `backend`, and add `MONGODB_URI` and `JWT_SECRET` as environment variables. The existing Express app is served as a Vercel Function. Keep the MongoDB database on Atlas and allow connections from your deployment.
+2. **Frontend:** Import the repository again as a separate Vercel project, set the root directory to `my-app`, and set `REACT_APP_API_URL` to the deployed backend's URL. Create React App builds this value into the frontend, so redeploy after changing it.
+3. Check that the frontend can load marketplace items and create an account.
 
 ### 4️⃣ Seed demo users (optional)
 

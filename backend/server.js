@@ -12,6 +12,34 @@ app.use(express.json({ limit: '5mb' }));
 
 // Connect to MongoDB.
 const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/unitrade';
+let mongoConnectionPromise;
+
+const connectToDatabase = () => {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+
+  if (!mongoConnectionPromise) {
+    mongoConnectionPromise = mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
+      .then(() => {
+        console.log(`Connected to MongoDB: ${mongoose.connection.name}`);
+      })
+      .catch((error) => {
+        mongoConnectionPromise = null;
+        throw error;
+      });
+  }
+
+  return mongoConnectionPromise;
+};
+
+app.use(async (req, res, next) => {
+  try {
+    await connectToDatabase();
+    next();
+  } catch (error) {
+    console.error('MongoDB connection failed; API request was not handled.', error.name);
+    res.status(503).json({ success: false, message: 'The database is temporarily unavailable.' });
+  }
+});
 
 // Student account schema.
 const userSchema = new mongoose.Schema({
@@ -511,20 +539,23 @@ app.delete('/api/items/:id', authenticateUser, async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
-  .then(() => {
-    console.log(`Connected to MongoDB: ${mongoose.connection.name}`);
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
-  })
-  .catch((error) => {
-    const serverErrors = error.reason && error.reason.servers
-      ? Array.from(error.reason.servers.values())
-        .map((server) => server.error && (server.error.cause || server.error))
-        .filter(Boolean)
-        .map((serverError) => serverError.code || serverError.name)
-      : [];
-    const details = Array.from(new Set(serverErrors));
-    console.error('MongoDB connection failed; API was not started.', error.name, ...details);
-    process.exitCode = 1;
-  });
+module.exports = app;
+
+if (require.main === module) {
+  connectToDatabase()
+    .then(() => {
+      app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+    })
+    .catch((error) => {
+      const serverErrors = error.reason && error.reason.servers
+        ? Array.from(error.reason.servers.values())
+          .map((server) => server.error && (server.error.cause || server.error))
+          .filter(Boolean)
+          .map((serverError) => serverError.code || serverError.name)
+        : [];
+      const details = Array.from(new Set(serverErrors));
+      console.error('MongoDB connection failed; API was not started.', error.name, ...details);
+      process.exitCode = 1;
+    });
+}
 
