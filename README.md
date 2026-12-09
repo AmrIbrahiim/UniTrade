@@ -188,10 +188,10 @@ Frontend runs on: `http://localhost:3000`
 
 ## 🚀 Production deployment
 
-1. **MongoDB Atlas:** Create a cluster and database user, then allow network access from `0.0.0.0/0` so Render can connect. Copy the Atlas connection string and replace its username, password, and database name.
-2. **Render (backend):** Create a Web Service from this GitHub repository. Set the root directory to `backend`, the build command to `npm install`, and the start command to `npm start`. Add the environment variables `MONGO_URI` (the Atlas connection string) and `NODE_ENV=production`. Render provides `PORT` automatically.
-3. **Vercel (frontend):** Import the same repository as a separate project. Set the root directory to `my-app`, the build command to `npm run build`, and the output directory to `build`. Set `REACT_APP_API_URL` to the Render service URL (for example, `https://your-backend.onrender.com`) and redeploy after setting it.
-4. Confirm the Vercel site can load items and create an account. If the frontend was deployed before the backend URL was set, trigger a new Vercel deployment because CRA embeds this variable during build.
+1. **Secure MongoDB Atlas:** Rotate any database credentials that have been exposed, then create or update the database user and copy the new connection string. Configure Atlas Network Access to allow the Render service's outbound IP addresses; avoid opening access to `0.0.0.0/0` when possible.
+2. **Deploy the backend to Render:** In Render, create a Blueprint from this repository and use the included `render.yaml`. Enter the new Atlas connection string when prompted for `MONGODB_URI`; the Blueprint generates `JWT_SECRET`. The API health check is `/api/items`.
+3. **Deploy the frontend to Vercel:** Import the same repository as a separate project. Set the root directory to `my-app`, the build command to `npm run build`, and the output directory to `build`. Set `REACT_APP_API_URL` to the Render service URL (for example, `https://unitrade-api.onrender.com`) and deploy.
+4. Confirm the Vercel site can load items and create an account. If the frontend was deployed before setting `REACT_APP_API_URL`, redeploy because Create React App embeds this variable during the build.
 
 ### 4️⃣ Seed demo users (optional)
 
